@@ -1,4 +1,4 @@
-package com.example.ucp2.ui.theme.screen
+package com.example.ucp2.ui.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
