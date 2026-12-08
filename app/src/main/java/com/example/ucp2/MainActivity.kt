@@ -1,4 +1,4 @@
-package com.example.ternakku
+package com.example.ucp2
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -14,12 +14,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.ternakku.ui.screen.KatalogScreen
-import com.example.ternakku.ui.screen.LoginScreen
-import com.example.ternakku.ui.theme.TernakKUTheme
-import com.example.ternakku.viewmodel.AuthViewModel
-import com.example.ternakku.viewmodel.HewanViewModel
-import com.example.ternakku.viewmodel.ViewModelFactory
+import com.example.ucp2.ui.navigation.AppNavGraph
+import com.example.ucp2.ui.theme.TernakKUTheme
+import com.example.ucp2.viewmodel.AuthViewModel
+import com.example.ucp2.viewmodel.HewanViewModel
+import com.example.ucp2.viewmodel.ViewModelFactory
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,22 +31,22 @@ class MainActivity : ComponentActivity() {
             TernakKUTheme {
                 val factory = remember { ViewModelFactory(container) }
                 val authViewModel: AuthViewModel = viewModel(factory = factory)
+                val hewanViewModel: HewanViewModel = viewModel(factory = factory)
                 val isLoggedIn by authViewModel.isLoggedIn.collectAsState()
 
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    when (isLoggedIn) {
-                        null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    val loggedIn = isLoggedIn
+                    if (loggedIn == null) {
+                        // Sedang mengecek token di DataStore
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             CircularProgressIndicator()
                         }
-                        false -> LoginScreen(authViewModel)
-                        true -> {
-                            val hewanViewModel: HewanViewModel = viewModel(factory = factory)
-                            // SEMENTARA: diganti Navigation Compose di Tahap 8
-                            KatalogScreen(
-                                viewModel = hewanViewModel,
-                                onSessionExpired = { authViewModel.onSessionExpired() }
-                            )
-                        }
+                    } else {
+                        AppNavGraph(
+                            authViewModel = authViewModel,
+                            hewanViewModel = hewanViewModel,
+                            isLoggedInAtStart = loggedIn
+                        )
                     }
                 }
             }
